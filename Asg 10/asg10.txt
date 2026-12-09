@@ -1,0 +1,9 @@
+How to perform
+
+In Remix, create Voting.sol, compile with 0.8.20+, and deploy using Injected Provider – MetaMask on Sepolia. Copy the contract address.
+Paste the address into CONTRACT_ADDRESS in index.html.
+Serve the page locally, because MetaMask doesn't inject on some file:// pages. In the folder, run python -m http.server 8000 and open http://localhost:8000.
+Click Connect MetaMask with the admin account (the deployer).
+Add 3 candidates, then click Start Voting.
+Vote from the admin account, then switch to Account 2 in MetaMask, reload the page, and vote again. Try voting twice from the same account to show the "already voted" rejection.
+Click End Voting, then Show Winner.

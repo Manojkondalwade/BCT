@@ -1,0 +1,155 @@
+ASSIGNMENT 3: SMART CONTRACT FOR BANK ACCOUNT OPERATIONS
+=========================================================
+Tool   : Remix IDE + MetaMask (Sepolia test network)
+Aim    : Write and deploy a smart contract to deposit money, withdraw money
+         and display account balance.
+
+---------------------------------------------------------
+PRE-REQUISITES
+---------------------------------------------------------
+1. MetaMask installed and set to the Sepolia test network.
+2. Some Sepolia test ETH in your account (from a Sepolia faucet).
+3. Browser open at https://remix.ethereum.org
+
+---------------------------------------------------------
+STEP 1: CREATE THE FILE
+---------------------------------------------------------
+1. In Remix, open the "File Explorer" tab (left side).
+2. Click the "Create new file" icon.
+3. Name the file:  Bank.sol
+
+---------------------------------------------------------
+STEP 2: PASTE THIS CODE
+---------------------------------------------------------
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Bank {
+    mapping(address => uint256) private balances;
+
+    event Deposited(address indexed user, uint256 amount);
+    event Withdrawn(address indexed user, uint256 amount);
+
+    // Deposit ETH into your account
+    function deposit() public payable {
+        require(msg.value > 0, "Deposit must be > 0");
+        balances[msg.sender] += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    // Withdraw ETH (amount in wei)
+    function withdraw(uint256 amount) public {
+        require(amount > 0, "Amount must be > 0");
+        require(balances[msg.sender] >= amount, "Insufficient balance");
+        balances[msg.sender] -= amount;
+        (bool ok, ) = payable(msg.sender).call{value: amount}("");
+        require(ok, "Transfer failed");
+        emit Withdrawn(msg.sender, amount);
+    }
+
+    // Show your balance in the bank
+    function getBalance() public view returns (uint256) {
+        return balances[msg.sender];
+    }
+
+    // Total ETH held by the contract
+    function getContractBalance() public view returns (uint256) {
+        return address(this).balance;
+    }
+}
+
+---------------------------------------------------------
+STEP 3: COMPILE
+---------------------------------------------------------
+1. Click the "Solidity Compiler" tab (left side).
+2. Select compiler version 0.8.20 or higher.
+3. Click "Compile Bank.sol".
+4. A green tick appears on the tab if compilation is successful.
+   (Take a screenshot.)
+
+---------------------------------------------------------
+STEP 4: DEPLOY ON SEPOLIA
+---------------------------------------------------------
+1. Click the "Deploy & Run Transactions" tab.
+2. Environment  ->  select "Injected Provider - MetaMask".
+3. MetaMask pops up -> click Connect. Check that it shows Sepolia.
+4. Contract dropdown  ->  select "Bank".
+5. Click "Deploy".
+6. MetaMask pops up -> check the gas fee -> click "Confirm".
+7. Wait for confirmation. The contract appears under "Deployed Contracts".
+8. Copy the contract address (copy icon) and the transaction hash from the
+   Remix console. (Take a screenshot.)
+
+---------------------------------------------------------
+STEP 5: DEPOSIT MONEY
+---------------------------------------------------------
+1. Scroll up to the "VALUE" box (below Gas Limit).
+2. Enter  0.001  and choose unit  "Ether".
+3. Expand the deployed contract and click the orange "deposit" button.
+4. Confirm in MetaMask.
+5. Wait for the green tick in the Remix console.
+
+---------------------------------------------------------
+STEP 6: DISPLAY BALANCE
+---------------------------------------------------------
+1. IMPORTANT: set VALUE back to 0 first.
+2. Click the blue "getBalance" button.
+3. Output shows the balance in wei.
+   Example: 1000000000000000  =  0.001 ETH
+   (1 ETH = 10^18 wei)
+
+---------------------------------------------------------
+STEP 7: WITHDRAW MONEY
+---------------------------------------------------------
+1. Keep VALUE = 0.
+2. In the "withdraw" box enter an amount in wei, e.g.  500000000000000
+   (this is 0.0005 ETH).
+3. Click "transact" and confirm in MetaMask.
+4. Click "getBalance" again. Balance is now 500000000000000.
+
+---------------------------------------------------------
+STEP 8: TEST ERROR CASE (OPTIONAL, GOOD FOR MARKS)
+---------------------------------------------------------
+1. Try to withdraw more than your balance, e.g. 9000000000000000000.
+2. The transaction fails with the message "Insufficient balance".
+
+---------------------------------------------------------
+STEP 9: VIEW ON ETHERSCAN
+---------------------------------------------------------
+1. Open https://sepolia.etherscan.io
+2. Paste the contract address or a transaction hash.
+3. Note down:
+   - Transaction hash
+   - Block number
+   - Gas used
+   - Transaction fee
+   for: Deploy, Deposit, Withdraw.
+
+---------------------------------------------------------
+OBSERVATION TABLE (FILL IN YOUR VALUES)
+---------------------------------------------------------
+Operation | Transaction Hash | Gas Used | Fee (ETH) | Status
+----------|------------------|----------|-----------|--------
+Deploy    |                  |          |           |
+Deposit   |                  |          |           |
+Withdraw  |                  |          |           |
+
+---------------------------------------------------------
+THEORY POINTS
+---------------------------------------------------------
+- A smart contract is code stored on the blockchain that runs exactly as
+  written.
+- "payable" lets a function receive ETH. msg.sender = caller, msg.value =
+  ETH sent.
+- mapping stores key -> value pairs (address -> balance).
+- require() reverts the transaction if the condition fails.
+- "view" functions only read data and cost no gas when called directly.
+- Balance is updated BEFORE sending ETH to prevent reentrancy attacks.
+- Deploying costs more gas than calling a function.
+
+---------------------------------------------------------
+CONCLUSION
+---------------------------------------------------------
+A bank account smart contract was written in Solidity, deployed on the
+Sepolia test network using Remix and MetaMask, and the deposit, withdraw
+and balance operations were successfully performed.

@@ -1,0 +1,183 @@
+ASSIGNMENT 4: THEORY - STUDENT DATA STORAGE USING SOLIDITY
+=========================================================
+
+---------------------------------------------------------
+1. INTRODUCTION
+---------------------------------------------------------
+- Smart contracts can store structured data permanently on the blockchain.
+- In this assignment, student records (roll number, name, age, course) are
+  stored using a struct and an array, and the fallback function is
+  demonstrated.
+- Data written to the blockchain is tamper-proof and publicly verifiable,
+  so this idea is useful for certificates and academic records.
+
+---------------------------------------------------------
+2. STRUCTURE (struct)
+---------------------------------------------------------
+Definition:
+- A struct is a user-defined data type that groups different variables
+  under one name. It is similar to a struct in C or a class with only data.
+
+Syntax:
+   struct Student {
+       uint256 rollNo;
+       string  name;
+       uint8   age;
+       string  course;
+   }
+
+Points:
+- Fields can be of different types.
+- Creating an instance: Student(140, "Manoj", 20, "Computer Engineering")
+- Accessing a field: s.name
+- Structs let us store a complete record as one unit.
+
+---------------------------------------------------------
+3. ARRAYS
+---------------------------------------------------------
+Definition:
+- An array stores a list of elements of the same type.
+
+Types:
+   - Fixed-size array   : uint[5] marks;
+   - Dynamic array      : Student[] students;   (used in this program)
+
+Operations:
+   - push(x)  : adds an element at the end
+   - length   : number of elements
+   - index    : students[0] gives the first element
+
+Points:
+- A dynamic array of structs works like a small table or database.
+- Index starts at 0.
+- Reading an index that does not exist causes a revert, so we use
+  require(index < students.length).
+- Looping over very large arrays is costly in gas, so keep arrays small
+  on chain.
+
+---------------------------------------------------------
+4. DATA LOCATIONS: storage, memory, calldata
+---------------------------------------------------------
+storage  : Permanent, stored on the blockchain. State variables (the
+           students array) live here. Writing is the most expensive.
+memory   : Temporary, exists only during the function call. Used for
+           function parameters of type string and for local copies.
+calldata : Read-only input data of an external call, and cheaper than
+           memory.
+
+Example: "string memory _name" means the name is held temporarily while the
+function runs, then copied into storage by push().
+
+---------------------------------------------------------
+5. OTHER SOLIDITY CONCEPTS USED
+---------------------------------------------------------
+constructor
+   - Runs only once, at deployment. Here it stores the deployer as owner.
+
+address public owner
+   - "public" automatically creates a getter function.
+
+event / emit
+   - StudentAdded and FallbackCalled write logs for frontends and tracking.
+
+view function
+   - getStudent and getTotalStudents only read data, so they are free
+     to call.
+
+require
+   - Validates input; reverts with a message on failure.
+
+uint8
+   - 8-bit integer (0 to 255), enough for age. Smaller types can save
+     storage when packed together.
+
+---------------------------------------------------------
+6. FALLBACK AND RECEIVE FUNCTIONS
+---------------------------------------------------------
+Fallback function:
+- A special function with no name and no arguments:
+      fallback() external payable { ... }
+- It runs when:
+      1. A function is called that does not exist in the contract, or
+      2. ETH is sent with data and no receive() function exists.
+- If marked payable, it can accept ETH.
+- Without a fallback function, such calls revert.
+
+Receive function:
+- receive() external payable { ... }
+- It runs when ETH is sent to the contract with EMPTY calldata (a plain
+  transfer).
+
+Execution order (decision):
+   Is msg.data empty?
+      YES -> receive() exists? -> run receive()   (else fallback())
+      NO  -> function matches? -> run that function (else fallback())
+
+Why fallback is useful:
+- Accepting ETH sent directly to the contract
+- Logging unexpected calls
+- Proxy and upgradeable contracts forward unknown calls through fallback
+- Protects the contract by handling unknown calls safely
+
+In this assignment:
+- Sending calldata 0x12345678 (no such function) triggers fallback() and
+  the FallbackCalled event logs the sender, value and data.
+
+---------------------------------------------------------
+7. GAS CONSUMPTION AND TRANSACTION FEE
+---------------------------------------------------------
+Gas:
+- A measure of computational work on Ethereum. Every operation (opcode)
+  has a gas cost.
+
+Formula:
+   Transaction Fee = Gas Used x Gas Price
+   (Gas price is in Gwei, 1 Gwei = 10^-9 ETH)
+
+Important costs (approximate):
+   - Basic ETH transfer  : 21,000 gas
+   - SSTORE (new storage): about 20,000 gas per 32-byte slot
+   - SLOAD (read storage): about 2,100 gas (cold)
+   - Contract deployment : the highest, since bytecode is stored
+
+Observations you should note:
+   1. Deployment uses far more gas than calling addStudent.
+   2. addStudent costs more when strings are longer, because more storage
+      is used.
+   3. Reading with getStudent is free as a call (no transaction).
+   4. A fallback call costs a little more than the base 21,000 gas
+      because it emits an event.
+
+Ways to reduce gas:
+   - Use smaller data types and pack variables
+   - Use calldata instead of memory for read-only inputs
+   - Avoid loops over big arrays
+   - Store large data off chain (like IPFS) and keep only its hash on chain
+
+---------------------------------------------------------
+8. WORKFLOW OF THE PROGRAM
+---------------------------------------------------------
+   addStudent(...)  ->  struct created  ->  pushed to array  ->  event
+   getStudent(i)    ->  reads array[i]  ->  returns the record
+   getTotalStudents ->  returns array length
+   Unknown call     ->  fallback() runs ->  FallbackCalled event
+
+---------------------------------------------------------
+9. APPLICATIONS
+---------------------------------------------------------
+- Academic records and degree certificate verification
+- Attendance and result storage
+- Identity and KYC records (with privacy care)
+- Any record-keeping system that needs tamper-proof data
+
+Limitation: all data on a public blockchain is visible to everyone, and
+storage is expensive, so sensitive data should not be stored in plain
+text.
+
+---------------------------------------------------------
+10. CONCLUSION
+---------------------------------------------------------
+A Solidity smart contract using a struct, a dynamic array and fallback
+functions was developed to store student information. It was deployed on
+the Sepolia test network using Remix IDE, and the gas consumption and
+transaction fees for different operations were observed.

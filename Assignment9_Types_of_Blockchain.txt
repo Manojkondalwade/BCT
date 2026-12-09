@@ -1,0 +1,128 @@
+ASSIGNMENT 9: COMPARATIVE STUDY OF TYPES OF BLOCKCHAIN NETWORKS
+=========================================================
+(Public, Private, Consortium, Hybrid and their real-world applications)
+
+---------------------------------------------------------
+1. INTRODUCTION
+---------------------------------------------------------
+Blockchain networks are classified by:
+   - Who can join the network
+   - Who can read the data
+   - Who can validate (create) blocks
+The four main types are Public, Private, Consortium and Hybrid.
+
+---------------------------------------------------------
+2. PUBLIC BLOCKCHAIN (PERMISSIONLESS)
+---------------------------------------------------------
+- Anyone can join, read, write and validate without permission.
+- Fully decentralized, with no single owner.
+- Consensus: Proof of Work, Proof of Stake.
+- Examples: Bitcoin, Ethereum, Litecoin.
+
+Advantages:
+   + High decentralization, security and transparency
+   + Censorship resistant, no central authority
+Disadvantages:
+   - Slow (low transactions per second) and higher fees
+   - High energy use (in PoW)
+   - No privacy, as all data is visible
+
+Applications: cryptocurrency, DeFi, NFTs, public voting, crowdfunding.
+
+---------------------------------------------------------
+3. PRIVATE BLOCKCHAIN (PERMISSIONED)
+---------------------------------------------------------
+- Controlled by a single organization. Only invited participants can join.
+- The owner decides who reads and validates.
+- Consensus: PBFT, Raft, Proof of Authority.
+- Examples: internal enterprise blockchains, some Hyperledger setups.
+
+Advantages:
+   + Very fast and scalable, low transaction cost
+   + Privacy and control over data
+Disadvantages:
+   - Centralized, so less trust and a single point of failure
+   - Less transparent
+
+Applications: internal audit trails, company asset tracking, internal
+record keeping, banking back office.
+
+---------------------------------------------------------
+4. CONSORTIUM BLOCKCHAIN (FEDERATED)
+---------------------------------------------------------
+- Governed by a group of organizations instead of one.
+- A pre-selected set of nodes validates blocks.
+- Partially decentralized and permissioned.
+- Examples: Hyperledger Fabric, R3 Corda, Quorum, Energy Web.
+
+Advantages:
+   + Shared trust between organizations
+   + Faster and cheaper than public chains
+   + More secure and balanced than a private chain
+Disadvantages:
+   - Not fully decentralized
+   - Needs agreement and cooperation among members
+
+Applications: banking and trade finance, supply chain (IBM Food
+Trust), insurance, healthcare data sharing between hospitals.
+
+---------------------------------------------------------
+5. HYBRID BLOCKCHAIN
+---------------------------------------------------------
+- Combines features of public and private blockchains.
+- Organizations decide which data stays private and which is public or
+  verifiable on a public chain.
+- Access is controlled, but records can be verified publicly.
+- Examples: Dragonchain, XinFin, IBM Food Trust (partly).
+
+Advantages:
+   + Privacy with selective transparency
+   + Flexible and scalable
+Disadvantages:
+   - More complex to design and manage
+   - Less transparency than a fully public chain
+
+Applications: real estate records, healthcare, government services,
+medical records with public verification, supply chain.
+
+---------------------------------------------------------
+6. COMPARISON TABLE
+---------------------------------------------------------
+Feature          | Public          | Private        | Consortium       | Hybrid
+-----------------|-----------------|----------------|------------------|-----------------
+Access           | Open to all     | Single org     | Group of orgs    | Mixed
+Permission       | Permissionless  | Permissioned   | Permissioned     | Both
+Decentralization | High            | Low            | Partial          | Partial
+Speed            | Low             | High           | High             | Medium to High
+Transparency     | Full            | Limited        | Limited          | Selective
+Privacy          | Low             | High           | High             | Controlled
+Consensus        | PoW / PoS       | PBFT / Raft    | PBFT / PoA       | Mixed
+Cost             | High            | Low            | Low              | Medium
+Energy use       | High (PoW)      | Low            | Low              | Low to Medium
+Governance       | Community       | One owner      | Multiple owners  | Shared
+Examples         | Bitcoin, Eth    | Internal chain | Hyperledger, R3  | Dragonchain
+
+---------------------------------------------------------
+7. REAL-WORLD APPLICATIONS SUMMARY
+---------------------------------------------------------
+Public     : Cryptocurrency, DeFi, NFTs, open voting
+Private    : Enterprise audit logs, internal asset management
+Consortium : Banking consortium, supply chain tracking, trade finance
+Hybrid     : Healthcare records, real estate, government land records
+
+---------------------------------------------------------
+8. WHICH TYPE SHOULD BE USED?
+---------------------------------------------------------
+- Need full openness and decentralization  -> Public
+- Need speed and privacy inside one company -> Private
+- Several companies need shared trust       -> Consortium
+- Need both privacy and public verification -> Hybrid
+
+---------------------------------------------------------
+9. CONCLUSION
+---------------------------------------------------------
+There is no single best blockchain type. The choice depends on the
+requirement for decentralization, privacy, speed, cost and trust. Public
+chains maximize openness, private chains maximize control, consortium
+chains balance trust among organizations, and hybrid chains offer
+flexibility between the two.

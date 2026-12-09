@@ -1,0 +1,130 @@
+ASSIGNMENT 8: STUDY OF ETHEREUM ARCHITECTURE AND SMART CONTRACT EXECUTION
+=========================================================
+(Includes: EVM, smart contract lifecycle, transaction execution process)
+
+---------------------------------------------------------
+1. INTRODUCTION
+---------------------------------------------------------
+- Ethereum was proposed by Vitalik Buterin in 2013 and launched in 2015.
+- It is a decentralized platform that runs smart contracts and
+  decentralized applications (dApps).
+- Native cryptocurrency: Ether (ETH), used to pay for gas.
+- Since "The Merge" (September 2022) Ethereum uses Proof of Stake (PoS)
+  instead of Proof of Work.
+- Unlike Bitcoin, Ethereum is Turing complete (can run any logic).
+
+---------------------------------------------------------
+2. ACCOUNTS IN ETHEREUM (ACCOUNT MODEL)
+---------------------------------------------------------
+Ethereum keeps account balances in a global "world state".
+
+A) Externally Owned Account (EOA)
+   - Controlled by a private key (e.g., MetaMask account).
+   - Can send ETH and start transactions.
+B) Contract Account
+   - Controlled by its code. Has no private key.
+   - Runs only when it receives a transaction or a call.
+
+Each account has: nonce, balance, storage root, code hash.
+
+---------------------------------------------------------
+3. ETHEREUM VIRTUAL MACHINE (EVM)
+---------------------------------------------------------
+- The EVM is the runtime environment that executes smart contracts.
+- It runs on every Ethereum node, is sandboxed (isolated), and is
+  deterministic (same input gives same output on all nodes).
+- It is stack based and Turing complete.
+- Solidity code is compiled to BYTECODE. The EVM executes it as OPCODES
+  (e.g., ADD, MUL, SSTORE, SLOAD, CALL).
+- Every opcode has a fixed gas cost.
+
+Data areas of the EVM:
+   - Stack    : holds small temporary values.
+   - Memory   : temporary data, erased after execution.
+   - Storage  : permanent contract data on the blockchain (most costly).
+   - Calldata : read-only input data of the transaction.
+
+---------------------------------------------------------
+4. GAS
+---------------------------------------------------------
+- Gas is the unit that measures the computation needed for an operation.
+- It prevents spam and infinite loops.
+- Transaction Fee = Gas Used x (Base Fee + Priority Fee)
+      Base Fee     : set by the network (EIP-1559) and is burned.
+      Priority Fee : tip given to the validator.
+- Gas Limit = maximum gas the sender is willing to use.
+- Out of gas: the execution reverts, but the fee is still charged.
+- A simple ETH transfer uses 21,000 gas.
+
+---------------------------------------------------------
+5. SMART CONTRACT LIFECYCLE
+---------------------------------------------------------
+1. WRITE    : Write the contract in Solidity.
+2. COMPILE  : Compiler produces bytecode and ABI.
+3. DEPLOY   : Send a transaction with no "to" address containing the
+               bytecode. A new contract address is created.
+4. INTERACT : Users call functions through the ABI (using Remix, web3.js,
+               ethers.js, etc.).
+5. EXECUTE  : The EVM runs the function and updates the state.
+6. END/UPGRADE : Deployed code is immutable. Upgrades use proxy patterns.
+               selfdestruct is now largely deprecated.
+
+---------------------------------------------------------
+6. TRANSACTION EXECUTION PROCESS
+---------------------------------------------------------
+1. User creates a transaction with: nonce, to, value, data, gas limit,
+   gas price (fees).
+2. It is signed with the private key.
+3. It is broadcast to the network and waits in the mempool.
+4. A validator selects it for the next block.
+5. The EVM executes it:
+      - checks the signature, nonce and balance
+      - deducts the upfront gas fee
+      - runs the contract code opcode by opcode
+      - updates the state (balances, storage)
+      - refunds unused gas
+6. Logs/events are generated and a transaction receipt is created
+   (status, gas used, logs).
+7. The block is proposed and attested by other validators, then finalized.
+
+Flow diagram to draw:
+User -> MetaMask (sign) -> Node -> Mempool -> Validator -> EVM
+     -> State Update -> New Block -> Confirmation
+
+---------------------------------------------------------
+7. CONSENSUS: PROOF OF STAKE
+---------------------------------------------------------
+- Validators lock (stake) 32 ETH as a deposit.
+- Time is divided into slots (12 seconds) and epochs (32 slots).
+- One validator is randomly chosen to propose a block in each slot, and a
+  committee of validators attests (votes) on it.
+- Dishonest behavior leads to slashing (loss of staked ETH).
+- Much more energy efficient than Proof of Work.
+
+---------------------------------------------------------
+8. KEY COMPONENTS
+---------------------------------------------------------
+- Nodes (execution client + consensus client)
+- Smart contracts and ABI
+- Events and logs
+- Tokens: ERC-20 (fungible), ERC-721 (NFT)
+- Layer 2 networks for scalability (Optimism, Arbitrum, etc.)
+
+---------------------------------------------------------
+9. BITCOIN VS ETHEREUM (QUICK TABLE)
+---------------------------------------------------------
+Feature          | Bitcoin             | Ethereum
+-----------------|---------------------|-------------------------
+Purpose          | Digital currency    | Smart contract platform
+Model            | UTXO                | Account based
+Consensus        | Proof of Work       | Proof of Stake
+Smart contracts  | Very limited        | Turing complete (EVM)
+Block time       | About 10 minutes    | 12 seconds
+Language         | Bitcoin Script      | Solidity, Vyper
+
+---------------------------------------------------------
+10. CONCLUSION
+---------------------------------------------------------
+Ethereum extends blockchain beyond payments by providing the EVM, which
+executes smart contracts deterministically on all nodes. Gas controls
+resource usage, and Proof of Stake validators secure the network.

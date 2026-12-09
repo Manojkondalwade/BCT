@@ -1,0 +1,159 @@
+ASSIGNMENT 7: STUDY OF BITCOIN BLOCKCHAIN ARCHITECTURE
+=========================================================
+(Includes: UTXO model, mining process, block creation, block validation)
+
+---------------------------------------------------------
+1. INTRODUCTION
+---------------------------------------------------------
+- Bitcoin was proposed by Satoshi Nakamoto in 2008 (whitepaper) and went
+  live in January 2009.
+- It is the first decentralized peer-to-peer digital currency.
+- It uses a public blockchain, cryptography and Proof of Work (PoW) to
+  prevent double spending without any central authority like a bank.
+- Total supply is capped at 21 million BTC.
+- Smallest unit: 1 Satoshi = 0.00000001 BTC.
+
+---------------------------------------------------------
+2. COMPONENTS OF BITCOIN ARCHITECTURE
+---------------------------------------------------------
+1. Peer-to-peer network of nodes
+2. Transactions (UTXO based)
+3. Blocks and the blockchain
+4. Mining (Proof of Work consensus)
+5. Cryptography (SHA-256, ECDSA digital signatures)
+6. Wallets (keys and addresses)
+
+---------------------------------------------------------
+3. UTXO MODEL (UNSPENT TRANSACTION OUTPUT)
+---------------------------------------------------------
+Definition:
+- Bitcoin has no account balances. Instead, it tracks unspent outputs of
+  earlier transactions. Your "balance" = sum of all UTXOs you can spend.
+
+How a transaction works:
+- INPUTS  : references to previous UTXOs being spent (with signature).
+- OUTPUTS : new UTXOs created (amount + locking script / receiver address).
+- Rule    : Total inputs = Total outputs + Miner fee.
+- A UTXO must be spent completely. Any extra goes back to the sender as a
+  "change" output.
+
+Example:
+- Alice owns one UTXO of 5 BTC and wants to pay Bob 2 BTC.
+      Input   : 5 BTC (Alice's UTXO)
+      Output 1: 2 BTC   -> Bob
+      Output 2: 2.99 BTC -> Alice (change)
+      Fee     : 0.01 BTC -> Miner
+- The old 5 BTC UTXO is now spent and cannot be used again.
+
+Advantages:
+- Easy to verify and prevents double spending.
+- Transactions can be validated in parallel.
+- Better privacy (new address can be used for each transaction).
+
+Disadvantages:
+- Not suitable for complex smart contracts.
+- Wallet must manage many UTXOs.
+
+---------------------------------------------------------
+4. TRANSACTION LIFE CYCLE
+---------------------------------------------------------
+1. User creates a transaction and signs it with the private key (ECDSA).
+2. It is broadcast to nearby nodes.
+3. Nodes check validity and put it in the mempool (pool of unconfirmed
+   transactions).
+4. Miners pick transactions (usually highest fee first).
+5. A miner includes it in a block, and the block is added to the chain.
+6. After about 6 confirmations the transaction is considered final.
+
+---------------------------------------------------------
+5. BLOCK STRUCTURE (BLOCK CREATION)
+---------------------------------------------------------
+A block has two parts:
+
+A) BLOCK HEADER (80 bytes)
+   - Version
+   - Previous Block Hash   (links blocks together into a chain)
+   - Merkle Root           (hash summary of all transactions)
+   - Timestamp
+   - Difficulty Target (nBits)
+   - Nonce                 (number miners change to find a valid hash)
+
+B) BLOCK BODY
+   - List of transactions
+   - First transaction is the COINBASE transaction: it creates new bitcoins
+     as the miner's reward.
+
+Diagram to draw:
+   [Block N-1] <---- [Block N] <---- [Block N+1]
+   Each block stores the hash of the previous block.
+
+Block creation steps:
+1. Miner collects transactions from the mempool.
+2. Adds the coinbase transaction at the top.
+3. Builds the Merkle tree and calculates the Merkle root.
+4. Fills the header (previous hash, Merkle root, timestamp, target).
+5. Starts mining (finding a valid nonce).
+
+---------------------------------------------------------
+6. MINING PROCESS (PROOF OF WORK)
+---------------------------------------------------------
+- Miners compute SHA-256(SHA-256(block header)) again and again, changing
+  the nonce each time.
+- The resulting hash must be LESS than the difficulty target (a hash with
+  many leading zeros).
+- No shortcut exists, so it is a brute-force search that needs a lot of
+  computing power.
+- The first miner to find a valid hash broadcasts the block. Other nodes
+  verify it quickly and accept it.
+- Reward = Block subsidy + Transaction fees.
+
+Key facts:
+- Average block time: about 10 minutes.
+- Difficulty adjusts every 2016 blocks (about 2 weeks) to keep 10 minutes.
+- Block reward halves every 210,000 blocks (about 4 years). It started at
+  50 BTC.
+- Miners now use ASICs (special hardware) and mining pools.
+
+---------------------------------------------------------
+7. BLOCK VALIDATION MECHANISM
+---------------------------------------------------------
+Every full node independently checks a new block:
+1. Block hash meets the difficulty target (valid Proof of Work).
+2. Previous block hash points to a known valid block.
+3. Timestamp is within the allowed range.
+4. Merkle root matches the transactions in the block.
+5. Every transaction is valid:
+      - Signatures are correct.
+      - Inputs are existing, unspent UTXOs (no double spending).
+      - Input total >= Output total.
+6. Coinbase reward is not more than subsidy + fees.
+7. Block size/weight is within the limit.
+
+If all checks pass, the node adds the block and updates its UTXO set.
+If the block is invalid, it is rejected.
+
+Chain selection: nodes follow the chain with the most accumulated work
+(the "longest chain"). If two miners find a block at the same time (fork),
+the shorter branch is dropped when one chain becomes longer.
+
+---------------------------------------------------------
+8. SECURITY
+---------------------------------------------------------
+- Changing an old block changes its hash, which breaks all later blocks, so
+  the attacker must redo the work for the whole chain.
+- 51% attack: an attacker with majority hash power could double spend, but
+  this is extremely expensive on Bitcoin.
+
+---------------------------------------------------------
+9. LIMITATIONS
+---------------------------------------------------------
+- Low throughput (about 7 transactions per second).
+- High energy use because of PoW.
+- Limited scripting (not Turing complete).
+
+---------------------------------------------------------
+10. CONCLUSION
+---------------------------------------------------------
+Bitcoin uses the UTXO model, Proof of Work mining and strict block
+validation to maintain a secure, decentralized and tamper-resistant ledger
+without a trusted third party.

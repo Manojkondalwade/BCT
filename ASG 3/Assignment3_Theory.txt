@@ -1,0 +1,184 @@
+ASSIGNMENT 3: THEORY - SMART CONTRACT FOR BANK ACCOUNT OPERATIONS
+=========================================================
+
+---------------------------------------------------------
+1. WHAT IS A SMART CONTRACT?
+---------------------------------------------------------
+- A smart contract is a program stored on the blockchain that runs
+  automatically when its conditions are met.
+- The term was introduced by Nick Szabo in 1994. Ethereum made it practical.
+- Once deployed, the code cannot be changed (immutable) and every node
+  executes it in the same way.
+- No middleman (like a bank) is needed to enforce the rules.
+
+Features:
+   - Automated: runs exactly as coded
+   - Transparent: code and transactions are public
+   - Immutable: cannot be altered after deployment
+   - Trustless: no third party needed
+   - Secure: protected by cryptography and consensus
+
+---------------------------------------------------------
+2. WHAT IS SOLIDITY?
+---------------------------------------------------------
+- Solidity is a high-level, object-oriented programming language for
+  writing smart contracts on Ethereum (and EVM compatible chains).
+- Its syntax is similar to JavaScript and C++.
+- Solidity code is compiled into bytecode, which runs on the Ethereum
+  Virtual Machine (EVM).
+- Source files use the .sol extension.
+
+---------------------------------------------------------
+3. TOOLS USED
+---------------------------------------------------------
+Remix IDE:
+   - A free, browser-based IDE (remix.ethereum.org) to write, compile,
+     deploy and test Solidity contracts. No installation needed.
+
+MetaMask:
+   - A browser wallet used to sign and pay for the deployment and
+     transactions. Remix connects to it using "Injected Provider".
+
+Sepolia Test Network:
+   - A test blockchain that uses free test ETH, so developers can test
+     contracts without spending real money.
+
+---------------------------------------------------------
+4. SOLIDITY CONCEPTS USED IN THE BANK CONTRACT
+---------------------------------------------------------
+a) pragma solidity ^0.8.20;
+   Tells the compiler which Solidity version to use. Version 0.8 and above
+   has built-in overflow protection.
+
+b) SPDX License Identifier
+   A comment that states the license of the code (MIT here).
+
+c) contract
+   Like a class in other languages. It holds state variables and functions.
+
+d) mapping(address => uint256) balances
+   A key-value data structure. It stores each user's balance against their
+   wallet address. Default value of an unset key is 0.
+
+e) address
+   A 20-byte Ethereum account address.
+
+f) uint256
+   Unsigned integer of 256 bits. Used for money amounts (in wei).
+
+g) msg.sender
+   The address of the account that called the function.
+
+h) msg.value
+   The amount of ETH (in wei) sent along with the call.
+
+i) payable
+   A function marked payable can receive ETH. Without it, sending ETH
+   to the function fails.
+
+j) require(condition, "message")
+   Checks a condition. If it is false, the transaction is reverted and all
+   changes are undone, with the error message shown.
+
+k) event and emit
+   Events write logs to the blockchain. They are cheap and used by
+   frontends to track activity (Deposited, Withdrawn).
+
+l) view function
+   Only reads the state and does not modify it. Calling it from outside
+   costs no gas.
+
+m) public / private
+   Visibility. "public" can be called from anywhere. "private" balances
+   mapping can be accessed only inside the contract.
+
+n) address(this).balance
+   The total ETH held by the contract.
+
+o) call{value: amount}("")
+   Low-level way to send ETH to an address. It returns a success flag.
+
+---------------------------------------------------------
+5. FUNCTIONS IN THE CONTRACT
+---------------------------------------------------------
+deposit()
+   - payable. Adds msg.value to the sender's balance.
+   - Rejects a zero deposit.
+
+withdraw(amount)
+   - Checks that amount > 0 and the balance is enough.
+   - Decreases the balance first, then transfers ETH to the user.
+
+getBalance()
+   - view. Returns the caller's balance in wei.
+
+getContractBalance()
+   - view. Returns total ETH stored in the contract.
+
+---------------------------------------------------------
+6. SECURITY: REENTRANCY AND CHECKS-EFFECTS-INTERACTIONS
+---------------------------------------------------------
+- Reentrancy attack: a malicious contract calls withdraw() again before
+  the first call finishes, draining funds (the famous DAO hack, 2016).
+- Prevention in our code uses the Checks-Effects-Interactions pattern:
+      1. CHECKS       : require() conditions
+      2. EFFECTS      : update the balance (balances[msg.sender] -= amount)
+      3. INTERACTIONS : send ETH at the end
+- Updating the balance before sending ETH makes a repeat call fail.
+
+---------------------------------------------------------
+7. UNITS OF ETHER
+---------------------------------------------------------
+   1 ETH   = 10^18 wei
+   1 Gwei  = 10^9 wei
+   0.001 ETH = 1,000,000,000,000,000 wei (10^15)
+Balances in Remix are shown in wei.
+
+---------------------------------------------------------
+8. DEPLOYMENT AND GAS
+---------------------------------------------------------
+- Deployment is a transaction with no "to" address that carries the
+  contract bytecode. It creates a new contract address.
+- Every state-changing action (deploy, deposit, withdraw) is a transaction
+  that costs gas.
+- Transaction Fee = Gas Used x Gas Price.
+- Reading data with a view function is free.
+- Deployment costs much more gas than a normal function call because the
+  bytecode is stored on chain.
+
+---------------------------------------------------------
+9. TRANSACTION VS CALL
+---------------------------------------------------------
+Transaction : changes blockchain state, needs gas and a MetaMask
+              confirmation (deposit, withdraw). Shown as orange buttons
+              in Remix.
+Call        : only reads data, free, no confirmation
+              (getBalance). Shown as blue buttons in Remix.
+
+---------------------------------------------------------
+10. REAL BANK VS SMART CONTRACT BANK
+---------------------------------------------------------
+Feature       | Traditional Bank          | Smart Contract Bank
+--------------|---------------------------|---------------------------
+Control       | Central authority         | Code on the blockchain
+Trust         | Trust the bank            | Trust the code
+Working hours | Limited                   | 24 x 7
+Transparency  | Private records           | Public transactions
+Fees          | Bank charges              | Gas fees
+Reversal      | Possible                  | Not possible (immutable)
+
+---------------------------------------------------------
+11. APPLICATIONS
+---------------------------------------------------------
+- Decentralized finance (DeFi) lending and savings
+- Digital wallets and escrow services
+- Automated payments and salary distribution
+- Crowdfunding contracts
+
+---------------------------------------------------------
+12. CONCLUSION
+---------------------------------------------------------
+A bank account smart contract was developed in Solidity to perform deposit,
+withdraw and balance display operations. It was deployed on the Sepolia
+test network using Remix IDE and MetaMask, showing how contracts can
+manage money without a central authority.
